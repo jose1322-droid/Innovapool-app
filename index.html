@@ -13,7 +13,7 @@
 .badge{background:#dcfce7;color:#15803d;padding:4px 10px;border-radius:20px;font-size:12px;float:right}
 .muted{color:#64748b;font-size:14px}.link{color:#2563eb;text-decoration:none;font-size:14px}
 .btn{width:100%;padding:13px;border:none;border-radius:8px;font-size:16px;color:#fff;margin-top:10px}
-.btn-blue{background:#2563eb}.btn-green{background:#16a34a}.btn-back{background:#e2e8f0;color:#000}.btn-red{background:#dc2626}
+.btn-blue{background:#2563eb}.btn-green{background:#16a34a}.btn-back{background:#e2e8f0;color:#000}.btn-red{background:#dc2626}.btn-orange{background:#ea580c}.btn-purple{background:#7c3aed}
 label{display:block;margin-top:14px;font-weight:bold;font-size:14px}
 input,select,textarea{width:100%;padding:11px;margin-top:5px;border-radius:8px;border:1px solid #ddd}
 .foto-box{border:1px dashed #cbd5e1;border-radius:8px;padding:20px;text-align:center;color:#94a3b8;margin-top:5px;background:#f8fafc}
@@ -23,6 +23,10 @@ input,select,textarea{width:100%;padding:11px;margin-top:5px;border-radius:8px;b
 .bottom div{flex:1;text-align:center;font-size:12px;color:#64748b}.bottom .active{color:#2563eb}
 .error{color:red;font-size:13px;text-align:center;margin-top:10px}.ok{color:green;font-size:13px;text-align:center;margin-top:10px}
 .login-box{max-width:400px;margin:40px auto;padding:20px}.login-logo{text-align:center;font-size:32px;font-weight:900;color:#0369a1}.login-logo span{color:#0ea5e9}
+.btn-small{width:auto;padding:8px 14px;font-size:13px;border:none;border-radius:6px;color:#fff;margin-top:8px}
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:999}
+.modal-box{background:#fff;border-radius:12px;padding:20px;width:100%;max-width:400px;max-height:90vh;overflow:auto}
+.dueno-box{border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin-top:10px;background:#f8fafc}
 </style>
 </head>
 <body>
@@ -31,22 +35,64 @@ input,select,textarea{width:100%;padding:11px;margin-top:5px;border-radius:8px;b
 <div class="login-logo">INNOVA<span>POOL</span></div>
 <p style="text-align:center;color:#64748b">Inicia sesión para continuar</p>
 <div class="card">
-<label>Usuario</label>
-<input id="usuarioLogin" value="Jefe" readonly style="background:#f1f5f9">
-<label>Contraseña</label>
-<input id="passLogin" type="password" placeholder="Escribe tu contraseña">
+<label>¿Quién eres?</label>
+<select id="tipoLogin" onchange="cambiarTipoLogin()">
+<option value="Jefe">👑 Jefe</option>
+<option value="Trabajador">👷 Trabajador</option>
+</select>
+<div id="loginJefe">
+<label>Usuario</label><input id="usuarioLogin" value="Jefe" readonly style="background:#f1f5f9">
+<label>Contraseña</label><input id="passLogin" type="password" placeholder="Contraseña de Jefe">
+</div>
+<div id="loginTrabajador" style="display:none">
+<label>Tu nombre (quien hace el registro)</label><input id="nombreTrabajador" placeholder="Ej: Erick, Cesar, Julio">
+<p class="muted">Ese nombre saldrá en el reporte como Firma.</p>
+</div>
 <div id="errorLogin" class="error"></div>
 <button class="btn btn-blue" onclick="hacerLogin()">ENTRAR</button>
+<p class="muted" style="text-align:center;font-size:12px">Jefe: puede agregar depas, borrar reportes, cambiar contraseña.<br>Trabajador: solo puede hacer reportes.</p>
 </div>
 </div>
 </div>
 <div id="appCompleta" style="display:none">
 <div class="header"><div class="logo">INNOVA<span>POOL</span></div><div id="usuarioActual" style="font-size:13px">💦</div></div>
 <div id="pantallaServicios">
-<div class="title" style="padding:15px 15px 0">Servicios - Hola <span id="nombreUsuario"></span></div>
+<div class="title" style="padding:15px 15px 0">Servicios - Hola <span id="nombreUsuario"></span> <span id="rolUsuario"></span></div>
+<div id="soloJefe" style="padding:12px 12px 0">
+<button class="btn btn-purple" onclick="abrirAgregarDepa()">➕ Agregar Departamento</button>
+</div>
 <div id="servicios"></div>
-<div id="listaReportes" style="padding:0 12px"><h3>Reportes en la nube (Supabase)</h3><div id="reportesHtml">Cargando...</div></div>
-<button class="btn btn-red" style="margin:12px;width:calc(100% - 24px)" onclick="cerrarSesion()">Cerrar Sesión</button>
+<div id="botonesJefe" style="padding:0 12px">
+<button class="btn btn-orange" onclick="abrirCambiarPass()">🔑 Cambiar Mi Contraseña</button>
+</div>
+<div style="padding:0 12px"><button class="btn btn-back" onclick="cerrarSesion()">Cerrar Sesión</button></div>
+<div id="listaReportes" style="padding:0 12px"><h3>Reportes en la nube</h3><p class="muted">Cada reporte dice QUIÉN lo hizo y PARA QUÉ DEPA.</p><div id="reportesHtml">Cargando...</div></div>
+</div>
+<div id="pantallaAgregarDepa" style="display:none">
+<div class="title" style="padding:15px 15px 0">Agregar Departamento</div>
+<div class="card">
+<label>Número de Departamento *</label><input id="nuevoNum" placeholder="Ej: 512">
+<label>Nombre del lugar *</label><input id="nuevoNombre" placeholder="Ej: BANYAN TREE ACAPULCO">
+<label>Día</label><select id="nuevoDia"><option>Lunes</option><option>Martes</option><option>Miércoles</option><option>Jueves</option><option>Viernes</option><option>Sábado</option><option>Domingo</option></select>
+<label>Hora</label><input id="nuevoHora" type="time" value="09:00">
+<h3>Dueños / Propietarios</h3>
+<div id="duenosForm"></div>
+<button class="btn btn-green" onclick="agregarDuenoForm()">+ Agregar otro dueño</button>
+<div id="errorDepa" class="error"></div><div id="okDepa" class="ok"></div>
+<button class="btn btn-blue" onclick="guardarDepa()">💾 GUARDAR DEPARTAMENTO</button>
+<button class="btn btn-back" onclick="volverServicios()">← Volver sin guardar</button>
+</div>
+</div>
+<div id="pantallaCambiarPass" style="display:none">
+<div class="title" style="padding:15px 15px 0">Cambiar Contraseña</div>
+<div class="card">
+<label>Contraseña actual</label><input id="passActual" type="password" placeholder="Tu contraseña actual">
+<label>Nueva contraseña</label><input id="passNueva" type="password" placeholder="Nueva contraseña">
+<label>Repite nueva contraseña</label><input id="passNueva2" type="password" placeholder="Repite la nueva">
+<div id="errorPass" class="error"></div><div id="okPass" class="ok"></div>
+<button class="btn btn-blue" onclick="cambiarPass()">GUARDAR NUEVA CONTRASEÑA</button>
+<button class="btn btn-back" onclick="volverServicios()">← Volver</button>
+</div>
 </div>
 <div id="pantallaDetalle" style="display:none">
 <div class="title" style="padding:15px 15px 0">Detalle del servicio</div>
@@ -58,10 +104,16 @@ input,select,textarea{width:100%;padding:11px;margin-top:5px;border-radius:8px;b
 <div id="pantallaReporte" style="display:none">
 <div class="title" style="padding:15px 15px 0">Crear reporte - <span id="nombreServicio"></span></div>
 <div class="card">
+<div style="background:#eff6ff;padding:12px;border-radius:8px">
+<b>¿Quién hace el registro?</b><br><span id="quienHace" style="font-size:18px"></span><br>
+<b>¿Para qué depa?</b><br><span id="paraQueDepa" style="font-size:18px"></span><br>
+<span class="muted" id="infoEnvio"></span>
+</div>
+<div id="listaDuenosReporte" style="margin-top:10px"></div>
 <h3>Datos de Entrada</h3>
 <label>Imagen de Entrada *</label><input type="file" accept="image/*" id="fotoEntrada"><div class="foto-box" id="prevEntrada">Imagen de Entrada</div>
 <label>pH Entrada</label><input id="phE" type="number" step="0.1" placeholder="7.4">
-<label>Cl Entrada</label><input id="clE" type="number" step="0.1" placeholder="1.5">
+<label>Cl (Cloro) Entrada</label><input id="clE" type="number" step="0.1" placeholder="1.5">
 <label>Temperatura Entrada °C</label><input id="tempE" type="number" placeholder="28">
 <label>NaCl (sal) Entrada ppm</label><input id="salE" type="number" placeholder="3200">
 <label>Imagen de válvulas (entrada) *</label><input type="file" accept="image/*" id="fotoValvE"><div class="foto-box" id="prevValvE">Imagen de válvulas (entrada)</div>
@@ -72,7 +124,7 @@ input,select,textarea{width:100%;padding:11px;margin-top:5px;border-radius:8px;b
 <h3>Datos de Salida</h3>
 <label>Imagen de Salida *</label><input type="file" accept="image/*" id="fotoSalida"><div class="foto-box" id="prevSalida">Imagen de Salida</div>
 <label>pH Salida</label><input id="phS" type="number" step="0.1" placeholder="7.6">
-<label>Cl Salida</label><input id="clS" type="number" step="0.1" placeholder="2.0">
+<label>Cl (Cloro) Salida</label><input id="clS" type="number" step="0.1" placeholder="2.0">
 <label>Temperatura Salida °C</label><input id="tempS" type="number" placeholder="28">
 <label>NaCl (sal) Salida ppm</label><input id="salS" type="number" placeholder="3200">
 <label>Imagen de válvulas (salida) *</label><input type="file" accept="image/*" id="fotoValvS"><div class="foto-box" id="prevValvS">Imagen de válvulas (salida)</div>
@@ -80,57 +132,156 @@ input,select,textarea{width:100%;padding:11px;margin-top:5px;border-radius:8px;b
 <label>Válvula aspirado salida</label><div class="radio"><label><input type="radio" name="aspS" value="cerrada" checked> cerrada</label><label><input type="radio" name="aspS" value="abierta"> abierta</label></div>
 <label>Válvula Derrame o desnatador salida</label><div class="radio"><label><input type="radio" name="derrS" value="cerrada" checked> cerrada</label><label><input type="radio" name="derrS" value="abierta"> abierta</label></div>
 <label>Tapones salida</label><div class="radio"><label><input type="radio" name="tapS" value="sin tapones" checked> sin tapones</label><label><input type="radio" name="tapS" value="con tapones"> con tapones</label></div>
-<label>Notas</label><textarea id="notas" placeholder="Escribe aquí"></textarea>
-<label>Firma (automática)</label><input id="firma" readonly style="background:#f1f5f9">
+<label>Notas / Daños</label><textarea id="notas" placeholder="Escribe aquí si hubo algún daño o algo importante"></textarea>
+<label>Firma (automática - quien hace el registro)</label><input id="firma" readonly style="background:#f1f5f9">
 <div id="error" class="error"></div><div id="ok" class="ok"></div>
 <button class="btn btn-blue" id="btnEnviar" onclick="enviarReporte()">ENVIAR REPORTE</button>
 <button class="btn btn-back" onclick="volverDetalle()">← Volver</button>
 </div>
 </div>
-<div class="bottom"><div class="active" onclick="volverServicios()">🏠<br>Inicio</div><div onclick="alert('Usuario: '+usuarioLogueado)">👤<br>Usuario</div></div>
+<div class="bottom"><div class="active" onclick="volverServicios()">🏠<br>Inicio</div><div onclick="alert('Usuario: '+usuarioLogueado+' Rol: '+rolUsuario)">👤<br>Usuario</div></div>
+</div>
+<div id="modalEnviar" class="modal">
+<div class="modal-box">
+<h3>✅ Reporte guardado</h3>
+<p id="modalTexto">¿Cómo quieres enviarlo a los propietarios?</p>
+<button class="btn btn-blue" onclick="enviarPorCorreo()">📧 Enviar por CORREO</button>
+<button class="btn btn-green" onclick="enviarPorWhatsApp()">💬 Enviar por WHATSAPP</button>
+<button class="btn btn-back" onclick="cerrarModal()">Cerrar - Solo guardar en la nube</button>
+</div>
 </div>
 <script>
 const SUPABASE_URL = "https://puuhnqmcsolranwdimoo.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Sd456FxsfqTyljHVoIQXMQ_Tgbi8-55";
-const CORREO_DESTINO = "albercasanahuac1322@gmail.com";
+const CORREO_JEFE = "albercasanahuac1322@gmail.com";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const USUARIOS = { "Jefe": "innovapool123" };
+function getPassGuardada(){ return localStorage.getItem('innovapool_pass') || "innovapool123"; }
 let usuarioLogueado = localStorage.getItem('innovapool_usuario') || '';
-const servicios=[
-{id:519,nombre:"BANYAN TREE ACAPULCO",dia:"Lunes",hora:"09:00"},
-{id:520,nombre:"BANYAN TREE ACAPULCO",dia:"Lunes",hora:"09:00"},
-{id:521,nombre:"BANYAN TREE ACAPULCO",dia:"Martes",hora:"09:00"},
-{id:522,nombre:"BANYAN TREE ACAPULCO",dia:"Martes",hora:"09:00"},
-];
+let rolUsuario = localStorage.getItem('innovapool_rol') || 'Jefe';
+let ultimoPayload = null;
+function getServicios(){
+  const guardados = localStorage.getItem('innovapool_servicios');
+  if(guardados){ try{ return JSON.parse(guardados); }catch(e){} }
+  return [
+    {id:512,nombre:"BANYAN TREE ACAPULCO - 512",dia:"Lunes",hora:"09:00",duenos:[],nombreDueno:"Propietarios 512"},
+    {id:519,nombre:"BANYAN TREE ACAPULCO - 519",dia:"Lunes",hora:"09:00",duenos:[],nombreDueno:"Propietarios 519"},
+    {id:520,nombre:"BANYAN TREE ACAPULCO - 520",dia:"Lunes",hora:"09:00",duenos:[],nombreDueno:"Propietarios 520"},
+    {id:521,nombre:"BANYAN TREE ACAPULCO - 521",dia:"Martes",hora:"09:00",duenos:[],nombreDueno:"Propietarios 521"},
+    {id:522,nombre:"BANYAN TREE ACAPULCO - 522",dia:"Martes",hora:"09:00",duenos:[],nombreDueno:"Propietarios 522"},
+  ];
+}
+let servicios = getServicios();
+function guardarServicios(){ localStorage.setItem('innovapool_servicios', JSON.stringify(servicios)); }
 let actual=null; let fotos={};
+let duenosFormCount = 1;
+function cambiarTipoLogin(){
+  const t=document.getElementById('tipoLogin').value;
+  document.getElementById('loginJefe').style.display = t==='Jefe' ? 'block' : 'none';
+  document.getElementById('loginTrabajador').style.display = t==='Trabajador' ? 'block' : 'none';
+}
 function hacerLogin(){
-  const u = document.getElementById('usuarioLogin').value;
-  const p = document.getElementById('passLogin').value;
-  if(USUARIOS[u] === p){
-    usuarioLogueado = u;
-    localStorage.setItem('innovapool_usuario', u);
-    mostrarApp();
+  const tipo = document.getElementById('tipoLogin').value;
+  if(tipo==='Jefe'){
+    const p = document.getElementById('passLogin').value;
+    if(p===getPassGuardada()){
+      usuarioLogueado='Jefe'; rolUsuario='Jefe';
+      localStorage.setItem('innovapool_usuario','Jefe'); localStorage.setItem('innovapool_rol','Jefe');
+      mostrarApp();
+    } else { document.getElementById('errorLogin').textContent='❌ Contraseña de Jefe incorrecta.'; }
   } else {
-    document.getElementById('errorLogin').textContent = '❌ Contraseña incorrecta. Intenta otra vez.';
+    const nombre = document.getElementById('nombreTrabajador').value.trim();
+    if(!nombre){ document.getElementById('errorLogin').textContent='❌ Pon tu nombre, por ejemplo Erick.'; return; }
+    usuarioLogueado=nombre; rolUsuario='Trabajador';
+    localStorage.setItem('innovapool_usuario',nombre); localStorage.setItem('innovapool_rol','Trabajador');
+    mostrarApp();
   }
 }
 function cerrarSesion(){
-  localStorage.removeItem('innovapool_usuario');
-  usuarioLogueado = '';
+  localStorage.removeItem('innovapool_usuario'); localStorage.removeItem('innovapool_rol');
+  usuarioLogueado=''; rolUsuario='';
   document.getElementById('appCompleta').style.display='none';
   document.getElementById('pantallaLogin').style.display='block';
-  document.getElementById('passLogin').value='';
+  document.getElementById('passLogin').value=''; document.getElementById('nombreTrabajador').value='';
 }
 function mostrarApp(){
   document.getElementById('pantallaLogin').style.display='none';
   document.getElementById('appCompleta').style.display='block';
   document.getElementById('nombreUsuario').textContent = usuarioLogueado;
-  document.getElementById('usuarioActual').textContent = '👤 ' + usuarioLogueado;
+  document.getElementById('rolUsuario').textContent = rolUsuario==='Jefe' ? '(Jefa)' : '(Trabajador)';
+  document.getElementById('usuarioActual').textContent = '👤 ' + usuarioLogueado + ' - ' + rolUsuario;
   document.getElementById('firma').value = usuarioLogueado;
+  document.getElementById('soloJefe').style.display = rolUsuario==='Jefe' ? 'block' : 'none';
+  document.getElementById('botonesJefe').style.display = rolUsuario==='Jefe' ? 'block' : 'none';
   mostrarServicios();
 }
+function abrirCambiarPass(){
+  document.getElementById('pantallaServicios').style.display='none';
+  document.getElementById('pantallaCambiarPass').style.display='block';
+  document.getElementById('errorPass').textContent=''; document.getElementById('okPass').textContent='';
+}
+function cambiarPass(){
+  const act = document.getElementById('passActual').value;
+  const n1 = document.getElementById('passNueva').value;
+  const n2 = document.getElementById('passNueva2').value;
+  if(act !== getPassGuardada()){ document.getElementById('errorPass').textContent='❌ La contraseña actual está mal.'; return; }
+  if(!n1 || n1.length < 4){ document.getElementById('errorPass').textContent='❌ La nueva debe tener al menos 4 letras/números.'; return; }
+  if(n1 !== n2){ document.getElementById('errorPass').textContent='❌ Las nuevas no coinciden.'; return; }
+  localStorage.setItem('innovapool_pass', n1);
+  document.getElementById('errorPass').textContent='';
+  document.getElementById('okPass').textContent='✅ Contraseña cambiada!';
+  document.getElementById('passActual').value=''; document.getElementById('passNueva').value=''; document.getElementById('passNueva2').value='';
+  alert('✅ Contraseña cambiada a: ' + n1);
+}
+function abrirAgregarDepa(){
+  if(rolUsuario!=='Jefe'){ alert('Solo la Jefa puede agregar depas.'); return; }
+  document.getElementById('pantallaServicios').style.display='none';
+  document.getElementById('pantallaAgregarDepa').style.display='block';
+  document.getElementById('nuevoNum').value=''; document.getElementById('nuevoNombre').value='BANYAN TREE ACAPULCO';
+  document.getElementById('errorDepa').textContent=''; document.getElementById('okDepa').textContent='';
+  duenosFormCount = 1; renderDuenosForm();
+}
+function renderDuenosForm(){
+  let html='';
+  for(let i=0;i<duenosFormCount;i++){
+    html+=`<div class="dueno-box"><b>Dueño ${i+1}</b><label>Nombre del dueño</label><input id="duenoNombre${i}" placeholder="Ej: Juan Perez"><label>Correo del dueño</label><input id="duenoCorreo${i}" placeholder="Ej: juan@gmail.com"><label>Número WhatsApp (10 dígitos)</label><input id="duenoWpp${i}" placeholder="Ej: 7441112233" inputmode="numeric"></div>`;
+  }
+  document.getElementById('duenosForm').innerHTML=html;
+}
+function agregarDuenoForm(){ duenosFormCount++; renderDuenosForm(); }
+function guardarDepa(){
+  const num = document.getElementById('nuevoNum').value.trim();
+  const nombreBase = document.getElementById('nuevoNombre').value.trim();
+  const dia = document.getElementById('nuevoDia').value;
+  const hora = document.getElementById('nuevoHora').value;
+  if(!num || !nombreBase){ document.getElementById('errorDepa').textContent='❌ Pon número de depa y nombre del lugar.'; return; }
+  let duenos=[];
+  for(let i=0;i<duenosFormCount;i++){
+    const n=document.getElementById('duenoNombre'+i).value.trim();
+    const c=document.getElementById('duenoCorreo'+i).value.trim();
+    const w=document.getElementById('duenoWpp'+i).value.trim().replace(/[^0-9]/g,'');
+    if(n || c || w){
+      let wpp=''; if(w){ wpp = w.length===10 ? '521'+w : w; }
+      duenos.push({nombre:n||('Dueño '+(i+1)),correo:c,whatsapp:wpp});
+    }
+  }
+  const nuevo = {id:parseInt(num),nombre:nombreBase+' - '+num,dia:dia,hora:hora,duenos:duenos,nombreDueno:'Propietarios '+num};
+  const existe = servicios.findIndex(s=>s.id===nuevo.id);
+  if(existe>=0){ servicios[existe]=nuevo; } else { servicios.push(nuevo); }
+  guardarServicios();
+  alert('✅ Departamento '+num+' guardado con '+duenos.length+' dueño(s).');
+  volverServicios();
+}
+function borrarDepa(id){
+  if(rolUsuario!=='Jefe'){ alert('Solo la Jefa puede borrar depas.'); return; }
+  if(!confirm('¿Seguro que quieres borrar este departamento?')) return;
+  servicios = servicios.filter(s=>s.id!==id); guardarServicios(); mostrarServicios();
+}
 function mostrarServicios(){
-  document.getElementById('servicios').innerHTML=servicios.map(s=>`<div class="card"><span class="badge">Recurrente</span><b>${s.nombre}</b><br><span class="muted">Día: ${s.dia} Hora: ${s.hora}</span><br><a class="link" href="#" onclick="verDetalle(${s.id});return false;">Ver ubicación</a></div>`).join('');
+  document.getElementById('servicios').innerHTML=servicios.map(s=>{
+    const duenosTxt = s.duenos && s.duenos.length ? s.duenos.map(d=>d.nombre+'<br>📧 '+d.correo+'<br>💬 '+d.whatsapp).join('<br><br>') : '<span style="color:#ea580c">Sin dueños todavía</span>';
+    const btnBorrar = rolUsuario==='Jefe' ? `<br><button class="btn-small" style="background:#dc2626" onclick="borrarDepa(${s.id})">🗑️ Borrar depa</button>` : '';
+    return `<div class="card"><span class="badge">Recurrente</span><b>${s.nombre}</b><br><span class="muted">Día: ${s.dia} Hora: ${s.hora}<br>${s.nombreDueno}:<br>${duenosTxt}</span><br><a class="link" href="#" onclick="verDetalle(${s.id});return false;">Ver / Crear reporte</a>${btnBorrar}</div>`;
+  }).join('');
   cargarReportes();
 }
 async function cargarReportes(){
@@ -139,18 +290,50 @@ async function cargarReportes(){
   if(!data || !data.length){ document.getElementById('reportesHtml').innerHTML='<p class="muted">Aún no hay reportes.</p>'; return; }
   document.getElementById('reportesHtml').innerHTML=data.map(r=>{
     const servicio=r.servicio||r.Servicio||'Servicio';
-    const phE=r.ph_entrada||r.Ph_entrada||''; const clE=r.cl_entrada||r.Cl_entrada||'';
-    const phS=r.ph_salida||r.Ph_salida||''; const clS=r.cl_salida||r.Cl_salida||'';
+    const fecha=r.fecha_hora||(r.created_at?new Date(r.created_at).toLocaleString():'');
     const firma=r.firma||r.Firma||'';
-    const f1=r.foto_entrada||r.Foto_entrada||''; const f2=r.foto_salida||r.Foto_salida||'';
-    return `<div class="card"><b>${servicio}</b> - ${r.created_at?new Date(r.created_at).toLocaleString():(r.creado_en||'')}<br>pH E:${phE} Cl E:${clE} | pH S:${phS} Cl S:${clS}<br>Firma: ${firma}<br>${f1?`<a href="${f1}" target="_blank">Ver foto entrada</a> `:''}${f2?`<a href="${f2}" target="_blank">Ver foto salida</a>`:''}</div>`;
+    const phE=r.ph_entrada||r.Ph_entrada||'-'; const clE=r.cl_entrada||r.Cl_entrada||'-';
+    const tempE=r.temp_entrada||'-'; const salE=r.sal_entrada||'-';
+    const phS=r.ph_salida||r.Ph_salida||'-'; const clS=r.cl_salida||r.Cl_salida||'-';
+    const tempS=r.temp_salida||'-'; const salS=r.sal_salida||'-';
+    const drenE=r.dren_entrada||'-'; const aspE=r.aspirado_entrada||'-'; const derrE=r.derrame_entrada||'-'; const tapE=r.tapones_entrada||'-';
+    const drenS=r.dren_salida||'-'; const aspS=r.aspirado_salida||'-'; const derrS=r.derrame_salida||'-'; const tapS=r.tapones_salida||'-';
+    const notas=r.notas||r.Notas||'Sin notas';
+    const f1=r.foto_entrada||r.Foto_entrada||''; const fVE=r.foto_valvulas_entrada||r.Foto_valvulas_entrada||'';
+    const f2=r.foto_salida||r.Foto_salida||''; const fVS=r.foto_valvulas_salida||r.Foto_valvulas_salida||'';
+    const btnBorrar = rolUsuario==='Jefe' ? `<button class="btn-small" style="background:#dc2626" onclick="borrarReporte(${r.id})">🗑️ Borrar este reporte</button>` : '';
+    return `<div class="card"><b>${servicio}</b><br><span class="muted">${fecha}</span><br><b>¿Quién hizo el registro?</b> ${firma}<br><b>¿Para qué depa?</b> ${servicio}<br><br><b>--- ENTRADA ---</b><br>pH: ${phE} | Cl: ${clE} | Temp: ${tempE} C | Sal: ${salE} ppm<br>Dren: ${drenE} | Aspirado: ${aspE} | Derrame: ${derrE} | Tapones: ${tapE}<br><br><b>--- SALIDA ---</b><br>pH: ${phS} | Cl: ${clS} | Temp: ${tempS} C | Sal: ${salS} ppm<br>Dren: ${drenS} | Aspirado: ${aspS} | Derrame: ${derrS} | Tapones: ${tapS}<br><br><b>Notas / Daños:</b> ${notas}<br><br><b>FOTOS:</b><br>${f1?`<a href="${f1}" target="_blank">Foto Entrada</a><br>`:''}${fVE?`<a href="${fVE}" target="_blank">Foto Valvulas Entrada</a><br>`:''}${f2?`<a href="${f2}" target="_blank">Foto Salida</a><br>`:''}${fVS?`<a href="${fVS}" target="_blank">Foto Valvulas Salida</a><br>`:''}${btnBorrar}</div>`;
   }).join('');
 }
-function verDetalle(id){actual=servicios.find(s=>s.id===id);document.getElementById('pantallaServicios').style.display='none';document.getElementById('pantallaDetalle').style.display='block';document.getElementById('pantallaReporte').style.display='none';document.getElementById('detalleHtml').innerHTML=`<b>${actual.nombre}</b> <span class="badge">Recurrente</span><br>ID: ${actual.id}<br>Día: ${actual.dia}<br>Hora: ${actual.hora}<br><a class="link" href="#">Abrir ubicación</a>`;}
-function volverServicios(){document.getElementById('pantallaServicios').style.display='block';document.getElementById('pantallaDetalle').style.display='none';document.getElementById('pantallaReporte').style.display='none';mostrarServicios();}
+async function borrarReporte(id){
+  if(rolUsuario!=='Jefe'){ alert('Solo la Jefa puede borrar reportes.'); return; }
+  if(!confirm('¿Seguro que quieres borrar este reporte?')) return;
+  const {error} = await supabaseClient.from('informes').delete().eq('id', id);
+  if(error){ alert('Error al borrar: '+error.message); return; }
+  alert('✅ Reporte borrado!'); cargarReportes();
+}
+function verDetalle(id){actual=servicios.find(s=>s.id===id);document.getElementById('pantallaServicios').style.display='none';document.getElementById('pantallaDetalle').style.display='block';document.getElementById('pantallaReporte').style.display='none';document.getElementById('pantallaCambiarPass').style.display='none';document.getElementById('pantallaAgregarDepa').style.display='none';document.getElementById('detalleHtml').innerHTML=`<b>${actual.nombre}</b> <span class="badge">Recurrente</span><br>ID: ${actual.id}<br>Día: ${actual.dia}<br>Hora: ${actual.hora}<br>${actual.nombreDueno}:<br>${actual.duenos && actual.duenos.length ? actual.duenos.map(d=>d.nombre+'<br>📧 '+d.correo+'<br>💬 '+d.whatsapp).join('<br><br>') : 'Sin dueños'}<br><a class="link" href="#">Abrir ubicación</a>`;}
+function volverServicios(){document.getElementById('pantallaServicios').style.display='block';document.getElementById('pantallaDetalle').style.display='none';document.getElementById('pantallaReporte').style.display='none';document.getElementById('pantallaCambiarPass').style.display='none';document.getElementById('pantallaAgregarDepa').style.display='none';mostrarServicios();}
 function volverDetalle(){document.getElementById('pantallaReporte').style.display='none';document.getElementById('pantallaDetalle').style.display='block';}
-function abrirReporte(){document.getElementById('pantallaDetalle').style.display='none';document.getElementById('pantallaReporte').style.display='block';document.getElementById('nombreServicio').textContent=actual.nombre; document.getElementById('firma').value=usuarioLogueado;}
-function marcarAsistencia(){alert('✅ Asistencia marcada para '+actual.nombre+' - '+usuarioLogueado+' - '+new Date().toLocaleString());}
+function abrirReporte(){
+  document.getElementById('pantallaDetalle').style.display='none';document.getElementById('pantallaReporte').style.display='block';document.getElementById('nombreServicio').textContent=actual.nombre; document.getElementById('firma').value=usuarioLogueado;
+  document.getElementById('quienHace').textContent='👷 ' + usuarioLogueado + ' (' + rolUsuario + ')';
+  document.getElementById('paraQueDepa').textContent='🏠 ' + actual.nombre;
+  const duenos = actual.duenos||[];
+  if(!duenos.length){
+    document.getElementById('infoEnvio').textContent='Este depa todavía no tiene dueños.';
+    document.getElementById('listaDuenosReporte').innerHTML='';
+  } else {
+    document.getElementById('infoEnvio').textContent='Se enviará a los dueños marcados + copia a ti (Jefa).';
+    document.getElementById('listaDuenosReporte').innerHTML='<b>¿A quién le enviamos?</b><br>'+duenos.map((d,i)=>`<label style="display:flex;gap:8px;align-items:center;font-weight:normal"><input type="checkbox" class="chkDueno" data-i="${i}" checked style="width:auto"> ${d.nombre} - ${d.correo} - ${d.whatsapp}</label>`).join('');
+  }
+}
+function getDuenosSeleccionados(){
+  const checks = document.querySelectorAll('.chkDueno');
+  if(!checks.length) return actual.duenos||[];
+  let sel=[]; checks.forEach(c=>{ if(c.checked) sel.push(actual.duenos[parseInt(c.dataset.i)]); }); return sel;
+}
+function marcarAsistencia(){alert('✅ Asistencia marcada para '+actual.nombre+' - '+usuarioLogueado+' ('+rolUsuario+') - '+new Date().toLocaleString());}
 function previewFoto(inputId, prevId, key){
   document.getElementById(inputId).addEventListener('change',e=>{
     const f=e.target.files[0]; if(!f) return; fotos[key]=f;
@@ -167,11 +350,28 @@ async function subirFoto(file, nombre){
   const {data: urlData} = supabaseClient.storage.from('fotos').getPublicUrl(fileName);
   return urlData.publicUrl;
 }
-function enviarCorreoReporte(p){
-  const asunto = encodeURIComponent('Reporte INNOVAPOOL - ' + p.servicio + ' - ' + p.firma + ' - ' + new Date().toLocaleString());
-  const cuerpo = encodeURIComponent('REPORTE INNOVAPOOL\n\nServicio: ' + p.servicio + '\nFecha: ' + new Date().toLocaleString() + '\nEnviado por: ' + p.firma + '\n\n--- ENTRADA ---\npH: ' + p.ph_entrada + ' | Cl: ' + p.cl_entrada + ' | Temp: ' + p.temp_entrada + ' C | Sal: ' + p.sal_entrada + ' ppm\nDren: ' + p.dren_entrada + ' | Aspirado: ' + p.aspirado_entrada + ' | Derrame: ' + p.derrame_entrada + ' | Tapones: ' + p.tapones_entrada + '\n\n--- SALIDA ---\npH: ' + p.ph_salida + ' | Cl: ' + p.cl_salida + ' | Temp: ' + p.temp_salida + ' C | Sal: ' + p.sal_salida + ' ppm\nDren: ' + p.dren_salida + ' | Aspirado: ' + p.aspirado_salida + ' | Derrame: ' + p.derrame_salida + ' | Tapones: ' + p.tapones_salida + '\n\nNotas: ' + p.notas + '\n\n--- FOTOS ---\nFoto Entrada: ' + p.foto_entrada + '\nFoto Valvulas Entrada: ' + p.foto_valvulas_entrada + '\nFoto Salida: ' + p.foto_salida + '\nFoto Valvulas Salida: ' + p.foto_valvulas_salida + '\n');
-  window.location.href = 'mailto:' + CORREO_DESTINO + '?subject=' + asunto + '&body=' + cuerpo;
+function textoReporte(p){
+  return 'Hola Propietarios de ' + p.servicio + ',\n\nEste es el reporte de su alberca.\n\nREPORTE INNOVAPOOL\n\nServicio: ' + p.servicio + '\n¿Quién hizo el registro? ' + p.firma + '\n¿Para qué depa? ' + p.servicio + '\nFecha y Hora: ' + p.fecha_hora + '\n\n--- ENTRADA ---\npH: ' + p.ph_entrada + ' | Cl: ' + p.cl_entrada + ' | Temp: ' + p.temp_entrada + ' C | Sal: ' + p.sal_entrada + ' ppm\nDren: ' + p.dren_entrada + ' | Aspirado: ' + p.aspirado_entrada + ' | Derrame: ' + p.derrame_entrada + ' | Tapones: ' + p.tapones_entrada + '\n\n--- SALIDA ---\npH: ' + p.ph_salida + ' | Cl: ' + p.cl_salida + ' | Temp: ' + p.temp_salida + ' C | Sal: ' + p.sal_salida + ' ppm\nDren: ' + p.dren_salida + ' | Aspirado: ' + p.aspirado_salida + ' | Derrame: ' + p.derrame_salida + ' | Tapones: ' + p.tapones_salida + '\n\nNotas / Daños: ' + p.notas + '\n\n--- FOTOS ---\nFoto Entrada: ' + p.foto_entrada + '\nFoto Valvulas Entrada: ' + p.foto_valvulas_entrada + '\nFoto Salida: ' + p.foto_salida + '\nFoto Valvulas Salida: ' + p.foto_valvulas_salida + '\n\nGracias por confiar en INNOVAPOOL.';
 }
+function enviarPorCorreo(){
+  const p = ultimoPayload; const sel = getDuenosSeleccionados();
+  const para = sel.map(d=>d.correo).filter(Boolean).join(',');
+  if(!para){ alert('Este depa no tiene correos.'); return; }
+  const asunto = encodeURIComponent('Reporte INNOVAPOOL - ' + p.servicio + ' - Hecho por ' + p.firma + ' - ' + p.fecha_hora);
+  const cuerpo = encodeURIComponent(textoReporte(p));
+  window.location.href = 'mailto:' + para + '?cc=' + CORREO_JEFE + '&subject=' + asunto + '&body=' + cuerpo;
+  cerrarModal();
+}
+function enviarPorWhatsApp(){
+  const p = ultimoPayload; const sel = getDuenosSeleccionados();
+  const conWpp = sel.filter(d=>d.whatsapp);
+  if(!conWpp.length){ alert('Estos dueños no tienen WhatsApp. Usa Correo.'); return; }
+  const texto = encodeURIComponent(textoReporte(p));
+  alert('Se abrirá WhatsApp para ' + conWpp[0].nombre + '. Después regresa para el siguiente dueño si son varios.');
+  window.open('https://wa.me/' + conWpp[0].whatsapp + '?text=' + texto, '_blank');
+  cerrarModal();
+}
+function cerrarModal(){ document.getElementById('modalEnviar').style.display='none'; volverServicios(); }
 async function enviarReporte(){
   const faltan=[];
   if(!fotos.entrada) faltan.push('Imagen de Entrada');
@@ -179,7 +379,7 @@ async function enviarReporte(){
   if(!fotos.valvE) faltan.push('Imagen de válvulas (entrada)');
   if(!fotos.valvS) faltan.push('Imagen de válvulas (salida)');
   if(faltan.length){document.getElementById('error').textContent='Faltan por agregar: '+faltan.join(', ');return;}
-  document.getElementById('error').textContent=''; document.getElementById('ok').textContent='Subiendo fotos a la nube... no cierres la app';
+  document.getElementById('error').textContent=''; document.getElementById('ok').textContent='Subiendo fotos... no cierres la app';
   document.getElementById('btnEnviar').disabled=true; document.getElementById('btnEnviar').textContent='SUBIENDO...';
   try{
     const urlEntrada = await subirFoto(fotos.entrada,'entrada');
@@ -188,6 +388,7 @@ async function enviarReporte(){
     const urlValvS = await subirFoto(fotos.valvS,'valvulas-salida');
     const payload = {
       servicio: actual.nombre,
+      fecha_hora: new Date().toLocaleString(),
       ph_entrada: document.getElementById('phE').value,
       cl_entrada: document.getElementById('clE').value,
       temp_entrada: document.getElementById('tempE').value,
@@ -209,17 +410,17 @@ async function enviarReporte(){
       error = res2.error;
     }
     if(error) throw error;
-    document.getElementById('ok').textContent='✅ Reporte guardado! Abriendo correo para enviar a ' + CORREO_DESTINO;
-    alert('✅ Reporte guardado por ' + usuarioLogueado + '! Ahora se abrirá tu correo para enviarlo a ' + CORREO_DESTINO);
-    enviarCorreoReporte(payload);
-    fotos={}; volverServicios();
+    ultimoPayload = payload;
+    document.getElementById('ok').textContent='✅ Reporte guardado por ' + usuarioLogueado + ' para ' + actual.nombre;
+    fotos={};
+    document.getElementById('modalEnviar').style.display='flex';
   }catch(e){
     document.getElementById('error').textContent='Error: '+e.message;
     document.getElementById('ok').textContent='';
   }
   document.getElementById('btnEnviar').disabled=false; document.getElementById('btnEnviar').textContent='ENVIAR REPORTE';
 }
-if(usuarioLogueado && USUARIOS[usuarioLogueado]){ mostrarApp(); }
+if(usuarioLogueado){ mostrarApp(); }
 </script>
 </body>
 </html>
