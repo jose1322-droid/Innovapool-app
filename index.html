@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INNOVAPOOL - Servicios</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f1f5f9;padding-bottom:70px}
+.header{background:#fff;padding:12px 15px;display:flex;justify-content:space-between;box-shadow:0 1px 5px #ddd;position:sticky;top:0}
+.logo{font-weight:900;color:#0369a1;font-size:20px}.logo span{color:#0ea5e9}
+.title{font-size:20px;font-weight:bold}.card{background:#fff;margin:12px;padding:15px;border-radius:12px;box-shadow:0 1px 4px #ddd}
+.badge{background:#dcfce7;color:#15803d;padding:4px 10px;border-radius:20px;font-size:12px;float:right}
+.muted{color:#64748b;font-size:14px}.link{color:#2563eb;text-decoration:none;font-size:14px}
+.btn{width:100%;padding:13px;border:none;border-radius:8px;font-size:16px;color:#fff;margin-top:10px}
+.btn-blue{background:#2563eb}.btn-green{background:#16a34a}.btn-back{background:#e2e8f0;color:#000}
+label{display:block;margin-top:14px;font-weight:bold;font-size:14px}
+input,select,textarea{width:100%;padding:11px;margin-top:5px;border-radius:8px;border:1px solid #ddd}
+.foto-box{border:1px dashed #cbd5e1;border-radius:8px;padding:20px;text-align:center;color:#94a3b8;margin-top:5px;background:#f8fafc}
+.foto-box img{width:100%;border-radius:8px}
+.radio{display:flex;gap:15px;margin-top:6px}.radio label{font-weight:normal;display:flex;align-items:center;gap:5px}.radio input{width:auto}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;padding:10px}
+.bottom div{flex:1;text-align:center;font-size:12px;color:#64748b}.bottom .active{color:#2563eb}
+.error{color:red;font-size:13px;text-align:center;margin-top:10px}.ok{color:green;font-size:13px;text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="header"><div class="logo">INNOVA<span>POOL</span></div><div>💦</div></div>
+
+<div id="pantallaServicios">
+<div class="title" style="padding:15px 15px 0">Servicios</div>
+<div id="servicios"></div>
+<div id="listaReportes" style="padding:0 12px"><h3>Reportes en la nube (Supabase)</h3><div id="reportesHtml">Cargando...</div></div>
+</div>
+
+<div id="pantallaDetalle" style="display:none">
+<div class="title" style="padding:15px 15px 0">Detalle del servicio</div>
+<div class="card" id="detalleHtml"></div>
+<button class="btn btn-blue" onclick="abrirReporte()">Crear reporte</button>
+<button class="btn btn-green" onclick="marcarAsistencia()">Marcar Asistencia</button>
+<button class="btn btn-back" onclick="volverServicios()">← Volver</button>
+</div>
+
+<div id="pantallaReporte" style="display:none">
+<div class="title" style="padding:15px 15px 0">Crear reporte - <span id="nombreServicio"></span></div>
+<div class="card">
+<h3>Datos de Entrada</h3>
+<label>Imagen de Entrada *</label><input type="file" accept="image/*" id="fotoEntrada"><div class="foto-box" id="prevEntrada">Imagen de Entrada</div>
+<label>pH Entrada</label><input id="phE" type="number" step="0.1" placeholder="7.4">
+<label>Cl Entrada</label><input id="clE" type="number" step="0.1" placeholder="1.5">
+<label>Temperatura Entrada °C</label><input id="tempE" type="number" placeholder="28">
+<label>NaCl (sal) Entrada ppm</label><input id="salE" type="number" placeholder="3200">
+<label>Imagen de válvulas (entrada) *</label><input type="file" accept="image/*" id="fotoValvE"><div class="foto-box" id="prevValvE">Imagen de válvulas (entrada)</div>
+<label>Válvula dren de fondo entrada</label><div class="radio"><label><input type="radio" name="drenE" value="cerrada" checked> cerrada</label><label><input type="radio" name="drenE" value="abierta"> abierta</label></div>
+<label>Válvula aspirado entrada</label><div class="radio"><label><input type="radio" name="aspE" value="cerrada" checked> cerrada</label><label><input type="radio" name="aspE" value="abierta"> abierta</label></div>
+<label>Válvula Derrame o desnatador entrada</label><div class="radio"><label><input type="radio" name="derrE" value="cerrada" checked> cerrada</label><label><input type="radio" name="derrE" value="abierta"> abierta</label></div>
+<label>Tapones entrada</label><div class="radio"><label><input type="radio" name="tapE" value="sin tapones" checked> sin tapones</label><label><input type="radio" name="tapE" value="con tapones"> con tapones</label></div>
+
+<h3>Datos de Salida</h3>
+<label>Imagen de Salida *</label><input type="file" accept="image/*" id="fotoSalida"><div class="foto-box" id="prevSalida">Imagen de Salida</div>
+<label>pH Salida</label><input id="phS" type="number" step="0.1" placeholder="7.6">
+<label>Cl Salida</label><input id="clS" type="number" step="0.1" placeholder="2.0">
+<label>Temperatura Salida °C</label><input id="tempS" type="number" placeholder="28">
+<label>NaCl (sal) Salida ppm</label><input id="salS" type="number" placeholder="3200">
+<label>Imagen de válvulas (salida) *</label><input type="file" accept="image/*" id="fotoValvS"><div class="foto-box" id="prevValvS">Imagen de válvulas (salida)</div>
+<label>Válvula dren de fondo salida</label><div class="radio"><label><input type="radio" name="drenS" value="cerrada" checked> cerrada</label><label><input type="radio" name="drenS" value="abierta"> abierta</label></div>
+<label>Válvula aspirado salida</label><div class="radio"><label><input type="radio" name="aspS" value="cerrada" checked> cerrada</label><label><input type="radio" name="aspS" value="abierta"> abierta</label></div>
+<label>Válvula Derrame o desnatador salida</label><div class="radio"><label><input type="radio" name="derrS" value="cerrada" checked> cerrada</label><label><input type="radio" name="derrS" value="abierta"> abierta</label></div>
+<label>Tapones salida</label><div class="radio"><label><input type="radio" name="tapS" value="sin tapones" checked> sin tapones</label><label><input type="radio" name="tapS" value="con tapones"> con tapones</label></div>
+
+<label>Notas</label><textarea id="notas" placeholder="Escribe aquí"></textarea>
+<label>Firma</label><input id="firma" placeholder="Erick, Cesar, Julio">
+<div id="error" class="error"></div><div id="ok" class="ok"></div>
+<button class="btn btn-blue" id="btnEnviar" onclick="enviarReporte()">ENVIAR REPORTE</button>
+<button class="btn btn-back" onclick="volverDetalle()">← Volver</button>
+</div>
+</div>
+
+<div class="bottom"><div class="active" onclick="volverServicios()">🏠<br>Inicio</div><div onclick="alert('Usuario: INNOVAPOOL')">👤<br>Usuario</div></div>
+
+<script>
+const SUPABASE_URL = "https://puuhnqmcsolranwdimoo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Sd456FxsfqTyljHVoIQXMQ_Tgbi8-55";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const servicios=[
+{id:519,nombre:"BANYAN TREE ACAPULCO",dia:"Lunes",hora:"09:00"},
+{id:520,nombre:"BANYAN TREE ACAPULCO",dia:"Lunes",hora:"09:00"},
+{id:521,nombre:"BANYAN TREE ACAPULCO",dia:"Martes",hora:"09:00"},
+{id:522,nombre:"BANYAN TREE ACAPULCO",dia:"Martes",hora:"09:00"},
+];
+let actual=null; let fotos={};
+function mostrarServicios(){
+  document.getElementById('servicios').innerHTML=servicios.map(s=>`<div class="card"><span class="badge">Recurrente</span><b>${s.nombre}</b><br><span class="muted">Día: ${s.dia} Hora: ${s.hora}</span><br><a class="link" href="#" onclick="verDetalle(${s.id});return false;">Ver ubicación</a></div>`).join('');
+  cargarReportes();
+}
+async function cargarReportes(){
+  const {data, error} = await supabaseClient.from('informes').select('*').order('id',{ascending:false}).limit(20);
+  if(error){ document.getElementById('reportesHtml').innerHTML='<p class="muted">Error: '+error.message+'</p>'; return; }
+  if(!data || !data.length){ document.getElementById('reportesHtml').innerHTML='<p class="muted">Aún no hay reportes. El primero que mandes aparecerá aquí y NO se borra.</p>'; return; }
+  document.getElementById('reportesHtml').innerHTML=data.map(r=>{
+    const servicio=r.servicio||r.Servicio||'Servicio';
+    const phE=r.ph_entrada||r.Ph_entrada||''; const clE=r.cl_entrada||r.Cl_entrada||'';
+    const phS=r.ph_salida||r.Ph_salida||''; const clS=r.cl_salida||r.Cl_salida||'';
+    const firma=r.firma||r.Firma||'';
+    const f1=r.foto_entrada||r.Foto_entrada||''; const f2=r.foto_salida||r.Foto_salida||'';
+    return `<div class="card"><b>${servicio}</b> - ${r.created_at?new Date(r.created_at).toLocaleString():(r.creado_en||'')}<br>pH E:${phE} Cl E:${clE} | pH S:${phS} Cl S:${clS}<br>Firma: ${firma}<br>${f1?`<a href="${f1}" target="_blank">Ver foto entrada</a> `:''}${f2?`<a href="${f2}" target="_blank">Ver foto salida</a>`:''}</div>`;
+  }).join('');
+}
+function verDetalle(id){actual=servicios.find(s=>s.id===id);document.getElementById('pantallaServicios').style.display='none';document.getElementById('pantallaDetalle').style.display='block';document.getElementById('pantallaReporte').style.display='none';document.getElementById('detalleHtml').innerHTML=`<b>${actual.nombre}</b> <span class="badge">Recurrente</span><br>ID: ${actual.id}<br>Día: ${actual.dia}<br>Hora: ${actual.hora}<br><a class="link" href="#">Abrir ubicación</a>`;}
+function volverServicios(){document.getElementById('pantallaServicios').style.display='block';document.getElementById('pantallaDetalle').style.display='none';document.getElementById('pantallaReporte').style.display='none';mostrarServicios();}
+function volverDetalle(){document.getElementById('pantallaReporte').style.display='none';document.getElementById('pantallaDetalle').style.display='block';}
+function abrirReporte(){document.getElementById('pantallaDetalle').style.display='none';document.getElementById('pantallaReporte').style.display='block';document.getElementById('nombreServicio').textContent=actual.nombre;}
+function marcarAsistencia(){alert('✅ Asistencia marcada para '+actual.nombre+' - '+new Date().toLocaleString());}
+function previewFoto(inputId, prevId, key){
+  document.getElementById(inputId).addEventListener('change',e=>{
+    const f=e.target.files[0]; if(!f) return; fotos[key]=f;
+    const reader=new FileReader(); reader.onload=()=>{document.getElementById(prevId).innerHTML=`<img src="${reader.result}">`;}; reader.readAsDataURL(f);
+  });
+}
+previewFoto('fotoEntrada','prevEntrada','entrada'); previewFoto('fotoValvE','prevValvE','valvE');
+previewFoto('fotoSalida','prevSalida','salida'); previewFoto('fotoValvS','prevValvS','valvS');
+function getRadio(name){return document.querySelector(`input[name="${name}"]:checked`).value;}
+async function subirFoto(file, nombre){
+  const fileName = Date.now()+'-'+nombre+'-'+file.name.replace(/[^a-zA-Z0-9.-]/g,'');
+  const {data, error} = await supabaseClient.storage.from('fotos').upload(fileName, file);
+  if(error) throw error;
+  const {data: urlData} = supabaseClient.storage.from('fotos').getPublicUrl(fileName);
+  return urlData.publicUrl;
+}
+async function enviarReporte(){
+  const faltan=[];
+  if(!fotos.entrada) faltan.push('Imagen de Entrada');
+  if(!fotos.salida) faltan.push('Imagen de Salida');
+  if(!fotos.valvE) faltan.push('Imagen de válvulas (entrada)');
+  if(!fotos.valvS) faltan.push('Imagen de válvulas (salida)');
+  if(faltan.length){document.getElementById('error').textContent='Faltan por agregar: '+faltan.join(', ');return;}
+  document.getElementById('error').textContent=''; document.getElementById('ok').textContent='Subiendo fotos a la nube... no cierres la app';
+  document.getElementById('btnEnviar').disabled=true; document.getElementById('btnEnviar').textContent='SUBIENDO...';
+  try{
+    const urlEntrada = await subirFoto(fotos.entrada,'entrada');
+    const urlValvE = await subirFoto(fotos.valvE,'valvulas-entrada');
+    const urlSalida = await subirFoto(fotos.salida,'salida');
+    const urlValvS = await subirFoto(fotos.valvS,'valvulas-salida');
+    const payload = {
+      servicio: actual.nombre,
+      ph_entrada: document.getElementById('phE').value,
+      cl_entrada: document.getElementById('clE').value,
+      temp_entrada: document.getElementById('tempE').value,
+      sal_entrada: document.getElementById('salE').value,
+      ph_salida: document.getElementById('phS').value,
+      cl_salida: document.getElementById('clS').value,
+      temp_salida: document.getElementById('tempS').value,
+      sal_salida: document.getElementById('salS').value,
+      dren_entrada: getRadio('drenE'), aspirado_entrada: getRadio('aspE'), derrame_entrada: getRadio('derrE'), tapones_entrada: getRadio('tapE'),
+      dren_salida: getRadio('drenS'), aspirado_salida: getRadio('aspS'), derrame_salida: getRadio('derrS'), tapones_salida: getRadio('tapS'),
+      notas: document.getElementById('notas').value,
+      firma: document.getElementById('firma').value||'Sin firma',
+      foto_entrada: urlEntrada, foto_valvulas_entrada: urlValvE, foto_salida: urlSalida, foto_valvulas_salida: urlValvS
+    };
+    let {error} = await supabaseClient.from('informes').insert([payload]);
+    if(error){
+      const payload2 = {Servicio: payload.servicio, Ph_entrada: payload.ph_entrada, Cl_entrada: payload.cl_entrada, Ph_salida: payload.ph_salida, Cl_salida: payload.cl_salida, Notas: payload.notas, Firma: payload.firma, Foto_entrada: payload.foto_entrada, Foto_valvulas_entrada: payload.foto_valvulas_entrada, Foto_salida: payload.foto_salida, Foto_valvulas_salida: payload.foto_valvulas_salida};
+      const res2 = await supabaseClient.from('informes').insert([payload2]);
+      error = res2.error;
+    }
+    if(error) throw error;
+    document.getElementById('ok').textContent='✅ Reporte guardado en la nube con las 4 fotos! No se borra.';
+    alert('✅ Reporte enviado y guardado en Supabase con las 4 fotos! Igual que Tecno Pools.');
+    fotos={}; volverServicios();
+  }catch(e){
+    document.getElementById('error').textContent='Error: '+e.message;
+    document.getElementById('ok').textContent='';
+  }
+  document.getElementById('btnEnviar').disabled=false; document.getElementById('btnEnviar').textContent='ENVIAR REPORTE';
+}
+mostrarServicios();
+</script>
+</body>
+</html>
