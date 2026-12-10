@@ -13,7 +13,7 @@
 .badge{background:#dcfce7;color:#15803d;padding:4px 10px;border-radius:20px;font-size:12px;float:right}
 .muted{color:#64748b;font-size:14px}.link{color:#2563eb;text-decoration:none;font-size:14px}
 .btn{width:100%;padding:13px;border:none;border-radius:8px;font-size:16px;color:#fff;margin-top:10px}
-.btn-blue{background:#2563eb}.btn-green{background:#16a34a}.btn-back{background:#e2e8f0;color:#000}
+.btn-blue{background:#2563eb}.btn-green{background:#16a34a}.btn-back{background:#e2e8f0;color:#000}.btn-red{background:#dc2626}
 label{display:block;margin-top:14px;font-weight:bold;font-size:14px}
 input,select,textarea{width:100%;padding:11px;margin-top:5px;border-radius:8px;border:1px solid #ddd}
 .foto-box{border:1px dashed #cbd5e1;border-radius:8px;padding:20px;text-align:center;color:#94a3b8;margin-top:5px;background:#f8fafc}
@@ -22,17 +22,32 @@ input,select,textarea{width:100%;padding:11px;margin-top:5px;border-radius:8px;b
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;padding:10px}
 .bottom div{flex:1;text-align:center;font-size:12px;color:#64748b}.bottom .active{color:#2563eb}
 .error{color:red;font-size:13px;text-align:center;margin-top:10px}.ok{color:green;font-size:13px;text-align:center;margin-top:10px}
+.login-box{max-width:400px;margin:40px auto;padding:20px}.login-logo{text-align:center;font-size:32px;font-weight:900;color:#0369a1}.login-logo span{color:#0ea5e9}
 </style>
 </head>
 <body>
-<div class="header"><div class="logo">INNOVA<span>POOL</span></div><div>💦</div></div>
-
+<div id="pantallaLogin">
+<div class="login-box">
+<div class="login-logo">INNOVA<span>POOL</span></div>
+<p style="text-align:center;color:#64748b">Inicia sesión para continuar</p>
+<div class="card">
+<label>Usuario</label>
+<input id="usuarioLogin" value="Jefe" readonly style="background:#f1f5f9">
+<label>Contraseña</label>
+<input id="passLogin" type="password" placeholder="Escribe tu contraseña">
+<div id="errorLogin" class="error"></div>
+<button class="btn btn-blue" onclick="hacerLogin()">ENTRAR</button>
+</div>
+</div>
+</div>
+<div id="appCompleta" style="display:none">
+<div class="header"><div class="logo">INNOVA<span>POOL</span></div><div id="usuarioActual" style="font-size:13px">💦</div></div>
 <div id="pantallaServicios">
-<div class="title" style="padding:15px 15px 0">Servicios</div>
+<div class="title" style="padding:15px 15px 0">Servicios - Hola <span id="nombreUsuario"></span></div>
 <div id="servicios"></div>
 <div id="listaReportes" style="padding:0 12px"><h3>Reportes en la nube (Supabase)</h3><div id="reportesHtml">Cargando...</div></div>
+<button class="btn btn-red" style="margin:12px;width:calc(100% - 24px)" onclick="cerrarSesion()">Cerrar Sesión</button>
 </div>
-
 <div id="pantallaDetalle" style="display:none">
 <div class="title" style="padding:15px 15px 0">Detalle del servicio</div>
 <div class="card" id="detalleHtml"></div>
@@ -40,7 +55,6 @@ input,select,textarea{width:100%;padding:11px;margin-top:5px;border-radius:8px;b
 <button class="btn btn-green" onclick="marcarAsistencia()">Marcar Asistencia</button>
 <button class="btn btn-back" onclick="volverServicios()">← Volver</button>
 </div>
-
 <div id="pantallaReporte" style="display:none">
 <div class="title" style="padding:15px 15px 0">Crear reporte - <span id="nombreServicio"></span></div>
 <div class="card">
@@ -55,7 +69,6 @@ input,select,textarea{width:100%;padding:11px;margin-top:5px;border-radius:8px;b
 <label>Válvula aspirado entrada</label><div class="radio"><label><input type="radio" name="aspE" value="cerrada" checked> cerrada</label><label><input type="radio" name="aspE" value="abierta"> abierta</label></div>
 <label>Válvula Derrame o desnatador entrada</label><div class="radio"><label><input type="radio" name="derrE" value="cerrada" checked> cerrada</label><label><input type="radio" name="derrE" value="abierta"> abierta</label></div>
 <label>Tapones entrada</label><div class="radio"><label><input type="radio" name="tapE" value="sin tapones" checked> sin tapones</label><label><input type="radio" name="tapE" value="con tapones"> con tapones</label></div>
-
 <h3>Datos de Salida</h3>
 <label>Imagen de Salida *</label><input type="file" accept="image/*" id="fotoSalida"><div class="foto-box" id="prevSalida">Imagen de Salida</div>
 <label>pH Salida</label><input id="phS" type="number" step="0.1" placeholder="7.6">
@@ -67,21 +80,22 @@ input,select,textarea{width:100%;padding:11px;margin-top:5px;border-radius:8px;b
 <label>Válvula aspirado salida</label><div class="radio"><label><input type="radio" name="aspS" value="cerrada" checked> cerrada</label><label><input type="radio" name="aspS" value="abierta"> abierta</label></div>
 <label>Válvula Derrame o desnatador salida</label><div class="radio"><label><input type="radio" name="derrS" value="cerrada" checked> cerrada</label><label><input type="radio" name="derrS" value="abierta"> abierta</label></div>
 <label>Tapones salida</label><div class="radio"><label><input type="radio" name="tapS" value="sin tapones" checked> sin tapones</label><label><input type="radio" name="tapS" value="con tapones"> con tapones</label></div>
-
 <label>Notas</label><textarea id="notas" placeholder="Escribe aquí"></textarea>
-<label>Firma</label><input id="firma" placeholder="Erick, Cesar, Julio">
+<label>Firma (automática)</label><input id="firma" readonly style="background:#f1f5f9">
 <div id="error" class="error"></div><div id="ok" class="ok"></div>
 <button class="btn btn-blue" id="btnEnviar" onclick="enviarReporte()">ENVIAR REPORTE</button>
 <button class="btn btn-back" onclick="volverDetalle()">← Volver</button>
 </div>
 </div>
-
-<div class="bottom"><div class="active" onclick="volverServicios()">🏠<br>Inicio</div><div onclick="alert('Usuario: INNOVAPOOL')">👤<br>Usuario</div></div>
-
+<div class="bottom"><div class="active" onclick="volverServicios()">🏠<br>Inicio</div><div onclick="alert('Usuario: '+usuarioLogueado)">👤<br>Usuario</div></div>
+</div>
 <script>
 const SUPABASE_URL = "https://puuhnqmcsolranwdimoo.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Sd456FxsfqTyljHVoIQXMQ_Tgbi8-55";
+const CORREO_DESTINO = "albercasanahuac1322@gmail.com";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const USUARIOS = { "Jefe": "innovapool123" };
+let usuarioLogueado = localStorage.getItem('innovapool_usuario') || '';
 const servicios=[
 {id:519,nombre:"BANYAN TREE ACAPULCO",dia:"Lunes",hora:"09:00"},
 {id:520,nombre:"BANYAN TREE ACAPULCO",dia:"Lunes",hora:"09:00"},
@@ -89,6 +103,32 @@ const servicios=[
 {id:522,nombre:"BANYAN TREE ACAPULCO",dia:"Martes",hora:"09:00"},
 ];
 let actual=null; let fotos={};
+function hacerLogin(){
+  const u = document.getElementById('usuarioLogin').value;
+  const p = document.getElementById('passLogin').value;
+  if(USUARIOS[u] === p){
+    usuarioLogueado = u;
+    localStorage.setItem('innovapool_usuario', u);
+    mostrarApp();
+  } else {
+    document.getElementById('errorLogin').textContent = '❌ Contraseña incorrecta. Intenta otra vez.';
+  }
+}
+function cerrarSesion(){
+  localStorage.removeItem('innovapool_usuario');
+  usuarioLogueado = '';
+  document.getElementById('appCompleta').style.display='none';
+  document.getElementById('pantallaLogin').style.display='block';
+  document.getElementById('passLogin').value='';
+}
+function mostrarApp(){
+  document.getElementById('pantallaLogin').style.display='none';
+  document.getElementById('appCompleta').style.display='block';
+  document.getElementById('nombreUsuario').textContent = usuarioLogueado;
+  document.getElementById('usuarioActual').textContent = '👤 ' + usuarioLogueado;
+  document.getElementById('firma').value = usuarioLogueado;
+  mostrarServicios();
+}
 function mostrarServicios(){
   document.getElementById('servicios').innerHTML=servicios.map(s=>`<div class="card"><span class="badge">Recurrente</span><b>${s.nombre}</b><br><span class="muted">Día: ${s.dia} Hora: ${s.hora}</span><br><a class="link" href="#" onclick="verDetalle(${s.id});return false;">Ver ubicación</a></div>`).join('');
   cargarReportes();
@@ -96,7 +136,7 @@ function mostrarServicios(){
 async function cargarReportes(){
   const {data, error} = await supabaseClient.from('informes').select('*').order('id',{ascending:false}).limit(20);
   if(error){ document.getElementById('reportesHtml').innerHTML='<p class="muted">Error: '+error.message+'</p>'; return; }
-  if(!data || !data.length){ document.getElementById('reportesHtml').innerHTML='<p class="muted">Aún no hay reportes. El primero que mandes aparecerá aquí y NO se borra.</p>'; return; }
+  if(!data || !data.length){ document.getElementById('reportesHtml').innerHTML='<p class="muted">Aún no hay reportes.</p>'; return; }
   document.getElementById('reportesHtml').innerHTML=data.map(r=>{
     const servicio=r.servicio||r.Servicio||'Servicio';
     const phE=r.ph_entrada||r.Ph_entrada||''; const clE=r.cl_entrada||r.Cl_entrada||'';
@@ -109,8 +149,8 @@ async function cargarReportes(){
 function verDetalle(id){actual=servicios.find(s=>s.id===id);document.getElementById('pantallaServicios').style.display='none';document.getElementById('pantallaDetalle').style.display='block';document.getElementById('pantallaReporte').style.display='none';document.getElementById('detalleHtml').innerHTML=`<b>${actual.nombre}</b> <span class="badge">Recurrente</span><br>ID: ${actual.id}<br>Día: ${actual.dia}<br>Hora: ${actual.hora}<br><a class="link" href="#">Abrir ubicación</a>`;}
 function volverServicios(){document.getElementById('pantallaServicios').style.display='block';document.getElementById('pantallaDetalle').style.display='none';document.getElementById('pantallaReporte').style.display='none';mostrarServicios();}
 function volverDetalle(){document.getElementById('pantallaReporte').style.display='none';document.getElementById('pantallaDetalle').style.display='block';}
-function abrirReporte(){document.getElementById('pantallaDetalle').style.display='none';document.getElementById('pantallaReporte').style.display='block';document.getElementById('nombreServicio').textContent=actual.nombre;}
-function marcarAsistencia(){alert('✅ Asistencia marcada para '+actual.nombre+' - '+new Date().toLocaleString());}
+function abrirReporte(){document.getElementById('pantallaDetalle').style.display='none';document.getElementById('pantallaReporte').style.display='block';document.getElementById('nombreServicio').textContent=actual.nombre; document.getElementById('firma').value=usuarioLogueado;}
+function marcarAsistencia(){alert('✅ Asistencia marcada para '+actual.nombre+' - '+usuarioLogueado+' - '+new Date().toLocaleString());}
 function previewFoto(inputId, prevId, key){
   document.getElementById(inputId).addEventListener('change',e=>{
     const f=e.target.files[0]; if(!f) return; fotos[key]=f;
@@ -126,6 +166,11 @@ async function subirFoto(file, nombre){
   if(error) throw error;
   const {data: urlData} = supabaseClient.storage.from('fotos').getPublicUrl(fileName);
   return urlData.publicUrl;
+}
+function enviarCorreoReporte(p){
+  const asunto = encodeURIComponent('Reporte INNOVAPOOL - ' + p.servicio + ' - ' + p.firma + ' - ' + new Date().toLocaleString());
+  const cuerpo = encodeURIComponent('REPORTE INNOVAPOOL\n\nServicio: ' + p.servicio + '\nFecha: ' + new Date().toLocaleString() + '\nEnviado por: ' + p.firma + '\n\n--- ENTRADA ---\npH: ' + p.ph_entrada + ' | Cl: ' + p.cl_entrada + ' | Temp: ' + p.temp_entrada + ' C | Sal: ' + p.sal_entrada + ' ppm\nDren: ' + p.dren_entrada + ' | Aspirado: ' + p.aspirado_entrada + ' | Derrame: ' + p.derrame_entrada + ' | Tapones: ' + p.tapones_entrada + '\n\n--- SALIDA ---\npH: ' + p.ph_salida + ' | Cl: ' + p.cl_salida + ' | Temp: ' + p.temp_salida + ' C | Sal: ' + p.sal_salida + ' ppm\nDren: ' + p.dren_salida + ' | Aspirado: ' + p.aspirado_salida + ' | Derrame: ' + p.derrame_salida + ' | Tapones: ' + p.tapones_salida + '\n\nNotas: ' + p.notas + '\n\n--- FOTOS ---\nFoto Entrada: ' + p.foto_entrada + '\nFoto Valvulas Entrada: ' + p.foto_valvulas_entrada + '\nFoto Salida: ' + p.foto_salida + '\nFoto Valvulas Salida: ' + p.foto_valvulas_salida + '\n');
+  window.location.href = 'mailto:' + CORREO_DESTINO + '?subject=' + asunto + '&body=' + cuerpo;
 }
 async function enviarReporte(){
   const faltan=[];
@@ -154,7 +199,7 @@ async function enviarReporte(){
       dren_entrada: getRadio('drenE'), aspirado_entrada: getRadio('aspE'), derrame_entrada: getRadio('derrE'), tapones_entrada: getRadio('tapE'),
       dren_salida: getRadio('drenS'), aspirado_salida: getRadio('aspS'), derrame_salida: getRadio('derrS'), tapones_salida: getRadio('tapS'),
       notas: document.getElementById('notas').value,
-      firma: document.getElementById('firma').value||'Sin firma',
+      firma: usuarioLogueado,
       foto_entrada: urlEntrada, foto_valvulas_entrada: urlValvE, foto_salida: urlSalida, foto_valvulas_salida: urlValvS
     };
     let {error} = await supabaseClient.from('informes').insert([payload]);
@@ -164,8 +209,9 @@ async function enviarReporte(){
       error = res2.error;
     }
     if(error) throw error;
-    document.getElementById('ok').textContent='✅ Reporte guardado en la nube con las 4 fotos! No se borra.';
-    alert('✅ Reporte enviado y guardado en Supabase con las 4 fotos! Igual que Tecno Pools.');
+    document.getElementById('ok').textContent='✅ Reporte guardado! Abriendo correo para enviar a ' + CORREO_DESTINO;
+    alert('✅ Reporte guardado por ' + usuarioLogueado + '! Ahora se abrirá tu correo para enviarlo a ' + CORREO_DESTINO);
+    enviarCorreoReporte(payload);
     fotos={}; volverServicios();
   }catch(e){
     document.getElementById('error').textContent='Error: '+e.message;
@@ -173,7 +219,7 @@ async function enviarReporte(){
   }
   document.getElementById('btnEnviar').disabled=false; document.getElementById('btnEnviar').textContent='ENVIAR REPORTE';
 }
-mostrarServicios();
+if(usuarioLogueado && USUARIOS[usuarioLogueado]){ mostrarApp(); }
 </script>
 </body>
 </html>
