@@ -74,7 +74,7 @@ input,select,textarea{width:100%;padding:11px;margin-top:5px;border-radius:8px;b
 <div class="title" style="padding:15px 15px 0">Agregar Departamento</div>
 <div class="card">
 <label>Número de Departamento *</label><input id="nuevoNum" placeholder="Ej: 512">
-<label>Nombre del lugar *</label><input id="nuevoNombre" placeholder="Ej: BANYAN TREE ACAPULCO">
+<label>Nombre del lugar *</label><input id="nuevoNombre" placeholder="Ej: BRAYAN TREE ACAPULCO">
 <label>Día</label><select id="nuevoDia"><option>Lunes</option><option>Martes</option><option>Miércoles</option><option>Jueves</option><option>Viernes</option><option>Sábado</option><option>Domingo</option></select>
 <label>Hora</label><input id="nuevoHora" type="time" value="09:00">
 <h3>Dueños / Propietarios</h3>
@@ -165,11 +165,11 @@ function getServicios(){
   const guardados = localStorage.getItem('innovapool_servicios');
   if(guardados){ try{ return JSON.parse(guardados); }catch(e){} }
   return [
-    {id:512,nombre:"BANYAN TREE ACAPULCO - 512",dia:"Lunes",hora:"09:00",duenos:[],nombreDueno:"Propietarios 512"},
-    {id:519,nombre:"BANYAN TREE ACAPULCO - 519",dia:"Lunes",hora:"09:00",duenos:[],nombreDueno:"Propietarios 519"},
-    {id:520,nombre:"BANYAN TREE ACAPULCO - 520",dia:"Lunes",hora:"09:00",duenos:[],nombreDueno:"Propietarios 520"},
-    {id:521,nombre:"BANYAN TREE ACAPULCO - 521",dia:"Martes",hora:"09:00",duenos:[],nombreDueno:"Propietarios 521"},
-    {id:522,nombre:"BANYAN TREE ACAPULCO - 522",dia:"Martes",hora:"09:00",duenos:[],nombreDueno:"Propietarios 522"},
+    {id:512,nombre:"BRAYAN TREE ACAPULCO - 512",dia:"Lunes",hora:"09:00",duenos:[],nombreDueno:"Propietarios 512"},
+    {id:519,nombre:"BRAYAN TREE ACAPULCO - 519",dia:"Lunes",hora:"09:00",duenos:[],nombreDueno:"Propietarios 519"},
+    {id:520,nombre:"BRAYAN TREE ACAPULCO - 520",dia:"Lunes",hora:"09:00",duenos:[],nombreDueno:"Propietarios 520"},
+    {id:521,nombre:"BRAYAN TREE ACAPULCO - 521",dia:"Martes",hora:"09:00",duenos:[],nombreDueno:"Propietarios 521"},
+    {id:522,nombre:"BRAYAN TREE ACAPULCO - 522",dia:"Martes",hora:"09:00",duenos:[],nombreDueno:"Propietarios 522"},
   ];
 }
 let servicios = getServicios();
@@ -238,7 +238,7 @@ function abrirAgregarDepa(){
   if(rolUsuario!=='Jefe'){ alert('Solo la Jefa puede agregar depas.'); return; }
   document.getElementById('pantallaServicios').style.display='none';
   document.getElementById('pantallaAgregarDepa').style.display='block';
-  document.getElementById('nuevoNum').value=''; document.getElementById('nuevoNombre').value='BANYAN TREE ACAPULCO';
+  document.getElementById('nuevoNum').value=''; document.getElementById('nuevoNombre').value='BRAYAN TREE ACAPULCO';
   document.getElementById('errorDepa').textContent=''; document.getElementById('okDepa').textContent='';
   duenosFormCount = 1; renderDuenosForm();
 }
