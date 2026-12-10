@@ -171,7 +171,17 @@ let servicios = getServicios();
 function guardarServicios(){ localStorage.setItem('innovapool_servicios_BRAYAN', JSON.stringify(servicios)); }
 let actual=null; let fotos={};
 let duenosFormCount = 1;
-function cambiarTipoLogin(){
+  function cambiarTipoLogin(){
+  const t=document.getElementById('tipoLogin').value;
+  const esJefe = (t==='Jefe');
+  document.getElementById('loginJefe').style.display = esJefe ? 'block' : 'none';
+  document.getElementById('loginTrabajador').style.display = esJefe ? 'none' : 'block';
+  const campoUsuario = document.querySelector('input');
+  if(campoUsuario && !esJefe){
+    campoUsuario.value='';
+    campoUsuario.placeholder='Nombre del trabajador';
+  }
+}
   const t=document.getElementById('tipoLogin').value;
   document.getElementById('loginJefe').style.display = t==='Jefe' ? 'block' : 'none';
   document.getElementById('loginTrabajador').style.display = t==='Trabajador' ? 'block' : 'none';
