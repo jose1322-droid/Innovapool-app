@@ -162,18 +162,13 @@ let usuarioLogueado = localStorage.getItem('innovapool_usuario') || '';
 let rolUsuario = localStorage.getItem('innovapool_rol') || 'Jefe';
 let ultimoPayload = null;
 function getServicios(){
-  const guardados = localStorage.getItem('innovapool_servicios');
+  const guardados = localStorage.getItem('innovapool_servicios_BRAYAN'
   if(guardados){ try{ return JSON.parse(guardados); }catch(e){} }
   return [
-    {id:512,nombre:"BRAYAN TREE ACAPULCO - 512",dia:"Lunes",hora:"09:00",duenos:[],nombreDueno:"Propietarios 512"},
-    {id:519,nombre:"BRAYAN TREE ACAPULCO - 519",dia:"Lunes",hora:"09:00",duenos:[],nombreDueno:"Propietarios 519"},
-    {id:520,nombre:"BRAYAN TREE ACAPULCO - 520",dia:"Lunes",hora:"09:00",duenos:[],nombreDueno:"Propietarios 520"},
-    {id:521,nombre:"BRAYAN TREE ACAPULCO - 521",dia:"Martes",hora:"09:00",duenos:[],nombreDueno:"Propietarios 521"},
-    {id:522,nombre:"BRAYAN TREE ACAPULCO - 522",dia:"Martes",hora:"09:00",duenos:[],nombreDueno:"Propietarios 522"},
   ];
 }
 let servicios = getServicios();
-function guardarServicios(){ localStorage.setItem('innovapool_servicios', JSON.stringify(servicios)); }
+function guardarServicios(){ localStorage.setItem('innovapool_servicios_BRAYAN', JSON.stringify(servicios)); }
 let actual=null; let fotos={};
 let duenosFormCount = 1;
 function cambiarTipoLogin(){
